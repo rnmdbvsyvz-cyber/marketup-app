@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a1020">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a1020">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Market Up"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>株式会社Market Up 売上管理</title><link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
 <style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0a1020;color:#f6f3ea;font:15px/1.8 -apple-system,"Hiragino Sans",sans-serif}
@@ -14,6 +14,8 @@ form{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}form[hidd
 const APP='https://script.google.com/macros/s/AKfycbwF3Kmlfw8p3PmNRUq3f05laOcmQNY_-MvtJ_2iezWCotUwIfJAfoEMVW05ktUGFovufQ/exec';
 const NAME='marketup-uriage-key',$=s=>document.querySelector(s);
 // 鍵はリンクの # の後ろから受け取る。手で貼り付けたときだけ、この端末に保存する
+// 端末の合言葉。この端末の中だけに残す（アイコンを消したり機種を変えたりすると、申し込み直しになる）
+let dev='';try{const D='mu-dev:'+location.pathname;dev=localStorage.getItem(D)||'';if(!/^[0-9a-f]{64}$/.test(dev)){dev=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(D,dev)}}catch(e){dev=''}
 let key='';try{key=decodeURIComponent(location.hash.slice(1))||localStorage.getItem(NAME)||''}catch(e){}
 function start(){
   const f=document.createElement('iframe');f.title='株式会社Market Up 売上管理';f.src=APP;
@@ -23,7 +25,7 @@ function start(){
     let mine=false;try{mine=e.source!==window&&e.source.top===window}catch(x){}
     if(!mine)return;
     if(e.data.type==='mu:bad'){f.remove();try{localStorage.removeItem(NAME)}catch(x){}history.replaceState(null,'',location.pathname);$('#m').textContent='鍵が正しくありません。もう一度貼り付けてください';$('#k').value='';ask();return}
-    e.source.postMessage({type:'mu:key',key,bottom:$('#s').offsetHeight},e.origin);f.className='on'});
+    e.source.postMessage({type:'mu:key',key,dev,bottom:$('#s').offsetHeight},e.origin);f.className='on'});
   setTimeout(()=>f.className='on',8000);document.body.append(f)}
 if(top!==window)document.body.textContent='この画面は、ほかのページの中では開けません。';
 else if(!APP)$('#c').append('準備中です');
